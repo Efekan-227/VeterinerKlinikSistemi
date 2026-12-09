@@ -2,7 +2,8 @@
 
 - **Öğrenci Numarası:** B241200035
 - **Adı Soyadı:** Efekan Ocak
-- **GitHub Bağlantısı:** <!-- https://github.com/Efekan-227/VeterinerKlinikSistemi -->
+- **Ders Grubu:** Bireysel
+- **GitHub Bağlantısı:** https://github.com/Efekan-227/VeterinerKlinikSistemi
 
 ## Proje Hakkında
 
