@@ -1,0 +1,25 @@
+@model VeterinerKlinik.Web.Models.Entities.Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<h1 class="h3 mb-3 text-danger">Hizmet Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Model.Ad</strong> hizmetini silmek istediğinize emin misiniz?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Klinik</dt>
+    <dd class="col-sm-9">@(Model.Klinik?.Ad ?? "-")</dd>
+    <dt class="col-sm-3">Süre</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+    <dt class="col-sm-3">Ücret</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("C2")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+</form>

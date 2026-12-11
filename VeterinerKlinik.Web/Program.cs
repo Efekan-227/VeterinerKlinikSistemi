@@ -2,12 +2,16 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Web.Data;
 using VeterinerKlinik.Web.Models.Entities;
+using VeterinerKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IKlinikService, KlinikService>();
+builder.Services.AddScoped<IHizmetService, HizmetService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

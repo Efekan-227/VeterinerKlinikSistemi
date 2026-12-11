@@ -1,0 +1,25 @@
+@model VeterinerKlinik.Web.Models.Entities.Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<h1 class="h3 mb-3 text-danger">Klinik Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@(Model.Adres ?? "-")</dd>
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@(Model.Telefon ?? "-")</dd>
+    <dt class="col-sm-3">Çalışma Saatleri</dt>
+    <dd class="col-sm-9">@Model.AcilisSaati.ToString(@"hh\:mm") - @Model.KapanisSaati.ToString(@"hh\:mm")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+</form>

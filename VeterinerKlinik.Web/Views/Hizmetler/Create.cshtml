@@ -1,0 +1,52 @@
+@model VeterinerKlinik.Web.Models.Entities.Hizmet
+@{
+    ViewData["Title"] = "Yeni Hizmet Ekle";
+}
+
+<h1 class="h3 mb-3">Yeni Hizmet Ekle</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label">Klinik</label>
+                <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select"></select>
+                <span asp-validation-for="KlinikId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label">Hizmet Adı</label>
+                <input asp-for="Ad" class="form-control" placeholder="Örn: Genel Muayene, Aşı, Kısırlaştırma" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SureDakika" class="form-label">Süre (Dakika)</label>
+                    <input asp-for="SureDakika" type="number" class="form-control" />
+                    <span asp-validation-for="SureDakika" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ucret" class="form-label">Ücret (TL)</label>
+                    <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="Ucret" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,41 @@
+@model VeterinerKlinik.Web.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Admin Paneli</h1>
+        <p class="text-muted mb-0">Klinik, hizmet ve sistem yönetimi özeti</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Klinik</div>
+                <div class="fs-2 fw-bold">@Model.KlinikSayisi</div>
+                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Klinikleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Hizmet</div>
+                <div class="fs-2 fw-bold">@Model.HizmetSayisi</div>
+                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Hizmetleri Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bekleyen / Toplam Randevu</div>
+                <div class="fs-2 fw-bold">@Model.BekleyenRandevuSayisi / @Model.ToplamRandevuSayisi</div>
+                <span class="badge bg-secondary mt-2">Veteriner: @Model.VeterinerSayisi | Hayvan: @Model.EvcilHayvanSayisi</span>
+            </div>
+        </div>
+    </div>
+</div>
