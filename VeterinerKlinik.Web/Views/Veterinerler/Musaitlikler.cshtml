@@ -1,0 +1,116 @@
+@model VeterinerKlinik.Web.Models.Entities.Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    string GunAdi(DayOfWeek gun) => gun switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        DayOfWeek.Sunday => "Pazar",
+        _ => gun.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-0">@Model.AdSoyad - Müsaitlik Saatleri</h1>
+        <small class="text-muted">@Model.UzmanlikAlanlari</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Veteriner Listesine Dön</a>
+</div>
+
+@if (TempData["Basari"] is string basari)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @basari
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @hata
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title h6 mb-3">Yeni Müsaitlik Ekle</h5>
+                <form asp-action="MusaitlikEkle" method="post">
+                    <input type="hidden" name="veterinerId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Gün</label>
+                        <select name="gun" class="form-select">
+                            <option value="1">Pazartesi</option>
+                            <option value="2">Salı</option>
+                            <option value="3">Çarşamba</option>
+                            <option value="4">Perşembe</option>
+                            <option value="5">Cuma</option>
+                            <option value="6">Cumartesi</option>
+                            <option value="0">Pazar</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Başlangıç</label>
+                            <input type="time" name="baslangicSaati" value="09:00" class="form-control" required />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Bitiş</label>
+                            <input type="time" name="bitisSaati" value="17:00" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Müsaitlik Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gün</th>
+                        <th>Saat Aralığı</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Musaitlikler.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-muted text-center">Henüz müsaitlik saati tanımlanmamış.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model.Musaitlikler.OrderBy(x => x.Gun == DayOfWeek.Sunday ? 7 : (int)x.Gun).ThenBy(x => x.BaslangicSaati))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@GunAdi(m.Gun)</td>
+                                <td>@m.BaslangicSaati.ToString(@"hh\:mm") - @m.BitisSaati.ToString(@"hh\:mm")</td>
+                                <td class="text-end">
+                                    <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@model VeterinerKlinik.Web.Models.ViewModels.VeterinerFormViewModel
+@using VeterinerKlinik.Web.Models.Entities
+@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+}
+
+<h1 class="h3 mb-3">Yeni Veteriner Ekle</h1>
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label"></label>
+                <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select"></select>
+                <span asp-validation-for="KlinikId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Ahmet Yılmaz" />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="UzmanlikAlanlari" class="form-label"></label>
+                <input asp-for="UzmanlikAlanlari" class="form-control" placeholder="Örn: Küçük Hayvan, Cerrahi, Dermatoloji" />
+                <span asp-validation-for="UzmanlikAlanlari" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Verebildiği Hizmetler</label>
+                @if (hizmetler.Any())
+                {
+                    <div class="border rounded p-2">
+                        @foreach (var h in hizmetler)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Id" id="hizmet_@h.Id"
+                                       @(Model.SeciliHizmetIdleri.Contains(h.Id) ? "checked" : "") />
+                                <label class="form-check-label" for="hizmet_@h.Id">@h.Ad (@h.Klinik?.Ad)</label>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted small">Önce Hizmetler sayfasından hizmet eklemelisiniz.</div>
+                }
+            </div>
+
+            <hr class="my-4" />
+            <h5 class="h6">Veteriner Giriş Hesabı (Opsiyonel)</h5>
+            <p class="text-muted small">Veterinerin kendi randevularını onaylayıp muayene notu girebilmesi için e-posta ve şifre tanımlayabilirsiniz.</p>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

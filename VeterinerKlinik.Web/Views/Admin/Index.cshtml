@@ -32,9 +32,9 @@
     <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <div class="text-muted small">Bekleyen / Toplam Randevu</div>
-                <div class="fs-2 fw-bold">@Model.BekleyenRandevuSayisi / @Model.ToplamRandevuSayisi</div>
-                <span class="badge bg-secondary mt-2">Veteriner: @Model.VeterinerSayisi | Hayvan: @Model.EvcilHayvanSayisi</span>
+                <div class="text-muted small">Veteriner / Randevu</div>
+                <div class="fs-2 fw-bold">@Model.VeterinerSayisi / @Model.ToplamRandevuSayisi</div>
+                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Veterinerleri Yönet</a>
             </div>
         </div>
     </div>
