@@ -20,6 +20,11 @@
             }
             <div class="card-body">
                 <dl class="row mb-0 small">
+                    @if (Model.Sahip is not null)
+                    {
+                        <dt class="col-5">Sahip</dt>
+                        <dd class="col-7">@Model.Sahip.AdSoyad</dd>
+                    }
                     <dt class="col-5">Tür</dt>
                     <dd class="col-7">@Model.Tur</dd>
                     <dt class="col-5">Irk</dt>
@@ -35,7 +40,7 @@
 
     <div class="col-md-8">
         <h5 class="h6 mb-3">Aşı Geçmişi ve Yaklaşan Dozlar</h5>
-        <div class="table-responsive">
+        <div class="table-responsive mb-4">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
@@ -66,6 +71,42 @@
                                     <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                                     <a asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                                 </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h5 class="h6 mb-3">Klinik ve Tedavi Geçmişi</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Klinik</th>
+                        <th>Veteriner Hekim</th>
+                        <th>Hizmet / Tedavi</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Randevular.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-muted text-center">Henüz klinik randevu/tedavi kaydı bulunmuyor.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var r in Model.Randevular)
+                        {
+                            <tr>
+                                <td>@r.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@(r.Hizmet?.Klinik?.Ad ?? "-")</td>
+                                <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
+                                <td>@(r.Hizmet?.Ad ?? "-")</td>
+                                <td><span class="badge bg-secondary">@r.Durum</span></td>
                             </tr>
                         }
                     }

@@ -22,13 +22,16 @@ public class EvcilHayvanlarController : Controller
     }
 
     private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    private bool TumYetki => User.IsInRole(DbInitializer.Roller.Admin) || User.IsInRole(DbInitializer.Roller.Veteriner);
+    private bool IsAdmin => User.IsInRole(DbInitializer.Roller.Admin);
+    private bool IsVeteriner => User.IsInRole(DbInitializer.Roller.Veteriner);
 
     public async Task<IActionResult> Index()
     {
-        var hayvanlar = TumYetki
+        var hayvanlar = IsAdmin
             ? await _evcilHayvanService.TumHayvanlariGetirAsync()
-            : await _evcilHayvanService.KullanicininHayvanlariniGetirAsync(KullaniciId);
+            : IsVeteriner
+                ? await _evcilHayvanService.VeterinerinHastalariniGetirAsync(KullaniciId)
+                : await _evcilHayvanService.KullanicininHayvanlariniGetirAsync(KullaniciId);
 
         return View(hayvanlar);
     }
@@ -42,7 +45,11 @@ public class EvcilHayvanlarController : Controller
             return NotFound();
         }
 
-        if (!TumYetki && hayvan.SahipId != KullaniciId)
+        var yetkili = IsAdmin
+            || hayvan.SahipId == KullaniciId
+            || (IsVeteriner && await _evcilHayvanService.VeterinerinHastasiMiAsync(id, KullaniciId));
+
+        if (!yetkili)
         {
             return Forbid();
         }
@@ -51,12 +58,14 @@ public class EvcilHayvanlarController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     public IActionResult Create()
     {
         return View(new EvcilHayvanFormViewModel());
     }
 
     [HttpPost]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(EvcilHayvanFormViewModel model)
     {
@@ -81,6 +90,7 @@ public class EvcilHayvanlarController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     public async Task<IActionResult> Edit(int id)
     {
         var hayvan = await _evcilHayvanService.IdIleGetirAsync(id);
@@ -89,7 +99,7 @@ public class EvcilHayvanlarController : Controller
             return NotFound();
         }
 
-        if (!TumYetki && hayvan.SahipId != KullaniciId)
+        if (!IsAdmin && hayvan.SahipId != KullaniciId)
         {
             return Forbid();
         }
@@ -109,6 +119,7 @@ public class EvcilHayvanlarController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, EvcilHayvanFormViewModel model)
     {
@@ -125,7 +136,7 @@ public class EvcilHayvanlarController : Controller
         var (basarili, hata) = await _evcilHayvanService.GuncelleAsync(
             model,
             KullaniciId,
-            TumYetki,
+            IsAdmin,
             _environment.WebRootPath);
 
         if (!basarili)
@@ -139,6 +150,7 @@ public class EvcilHayvanlarController : Controller
     }
 
     [HttpGet]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     public async Task<IActionResult> Delete(int id)
     {
         var hayvan = await _evcilHayvanService.IdIleGetirAsync(id);
@@ -147,7 +159,7 @@ public class EvcilHayvanlarController : Controller
             return NotFound();
         }
 
-        if (!TumYetki && hayvan.SahipId != KullaniciId)
+        if (!IsAdmin && hayvan.SahipId != KullaniciId)
         {
             return Forbid();
         }
@@ -156,10 +168,11 @@ public class EvcilHayvanlarController : Controller
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = $"{DbInitializer.Roller.Admin},{DbInitializer.Roller.Uye}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var (basarili, hata) = await _evcilHayvanService.SilAsync(id, KullaniciId, TumYetki);
+        var (basarili, hata) = await _evcilHayvanService.SilAsync(id, KullaniciId, IsAdmin);
         if (!basarili)
         {
             TempData["Hata"] = hata;

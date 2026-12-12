@@ -25,8 +25,13 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            var hayvanBaslik = User.IsInRole("Admin")
+                                ? "Evcil Hayvanlar"
+                                : User.IsInRole("Veteriner")
+                                    ? "Hastalarım"
+                                    : "Evcil Hayvanlarım";
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                                <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">@hayvanBaslik</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="AsiKayitlari" asp-action="Index">Aşı Kayıtları</a>

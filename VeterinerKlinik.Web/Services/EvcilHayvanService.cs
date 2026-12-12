@@ -21,9 +21,38 @@ public class EvcilHayvanService : IEvcilHayvanService
     {
         return await _context.EvcilHayvanlar
             .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Hizmet)
+                    .ThenInclude(hz => hz!.Klinik)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Veteriner)
             .Where(h => h.SahipId == sahipId)
             .OrderBy(h => h.Ad)
             .ToListAsync();
+    }
+
+    public async Task<List<EvcilHayvan>> VeterinerinHastalariniGetirAsync(string veterinerUserId)
+    {
+        return await _context.EvcilHayvanlar
+            .Include(h => h.Sahip)
+            .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Hizmet)
+                    .ThenInclude(hz => hz!.Klinik)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Veteriner)
+            .Where(h => h.Randevular.Any(r =>
+                r.Veteriner != null && r.Veteriner.ApplicationUserId == veterinerUserId))
+            .OrderBy(h => h.Ad)
+            .ToListAsync();
+    }
+
+    public async Task<bool> VeterinerinHastasiMiAsync(int evcilHayvanId, string veterinerUserId)
+    {
+        return await _context.Randevular.AnyAsync(r =>
+            r.EvcilHayvanId == evcilHayvanId &&
+            r.Veteriner != null &&
+            r.Veteriner.ApplicationUserId == veterinerUserId);
     }
 
     public async Task<List<EvcilHayvan>> TumHayvanlariGetirAsync()
@@ -31,6 +60,11 @@ public class EvcilHayvanService : IEvcilHayvanService
         return await _context.EvcilHayvanlar
             .Include(h => h.Sahip)
             .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Hizmet)
+                    .ThenInclude(hz => hz!.Klinik)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Veteriner)
             .OrderBy(h => h.Ad)
             .ToListAsync();
     }
@@ -40,6 +74,11 @@ public class EvcilHayvanService : IEvcilHayvanService
         return await _context.EvcilHayvanlar
             .Include(h => h.Sahip)
             .Include(h => h.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            .Include(h => h.Randevular.OrderByDescending(r => r.BaslangicTarihi))
+                .ThenInclude(r => r.Hizmet)
+                    .ThenInclude(hz => hz!.Klinik)
+            .Include(h => h.Randevular)
+                .ThenInclude(r => r.Veteriner)
             .FirstOrDefaultAsync(h => h.Id == id);
     }
 

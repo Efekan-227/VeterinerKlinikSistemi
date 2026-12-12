@@ -23,11 +23,12 @@ public class AsiKayitlariController : Controller
     }
 
     private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-    private bool TumYetki => User.IsInRole(DbInitializer.Roller.Admin) || User.IsInRole(DbInitializer.Roller.Veteriner);
+    private bool IsAdmin => User.IsInRole(DbInitializer.Roller.Admin);
+    private bool IsVeteriner => User.IsInRole(DbInitializer.Roller.Veteriner);
 
     public async Task<IActionResult> Index(int? evcilHayvanId)
     {
-        var asilar = await _asiKaydiService.KullanicininAsilariniGetirAsync(KullaniciId, TumYetki, evcilHayvanId);
+        var asilar = await _asiKaydiService.KullanicininAsilariniGetirAsync(KullaniciId, IsAdmin, IsVeteriner, evcilHayvanId);
         await HayvanlariYukleAsync(evcilHayvanId);
         return View(asilar);
     }
@@ -53,7 +54,7 @@ public class AsiKayitlariController : Controller
             return View(model);
         }
 
-        var (basarili, hata) = await _asiKaydiService.OlusturAsync(model, KullaniciId, TumYetki);
+        var (basarili, hata) = await _asiKaydiService.OlusturAsync(model, KullaniciId, IsAdmin, IsVeteriner);
         if (!basarili)
         {
             ModelState.AddModelError(string.Empty, hata ?? "Aşı kaydı eklenemedi.");
@@ -74,7 +75,11 @@ public class AsiKayitlariController : Controller
             return NotFound();
         }
 
-        if (!TumYetki && asi.EvcilHayvan?.SahipId != KullaniciId)
+        var yetkili = IsAdmin
+            || asi.EvcilHayvan?.SahipId == KullaniciId
+            || (IsVeteriner && await _evcilHayvanService.VeterinerinHastasiMiAsync(asi.EvcilHayvanId, KullaniciId));
+
+        if (!yetkili)
         {
             return Forbid();
         }
@@ -96,7 +101,7 @@ public class AsiKayitlariController : Controller
             return View(model);
         }
 
-        var (basarili, hata) = await _asiKaydiService.GuncelleAsync(model, KullaniciId, TumYetki);
+        var (basarili, hata) = await _asiKaydiService.GuncelleAsync(model, KullaniciId, IsAdmin, IsVeteriner);
         if (!basarili)
         {
             ModelState.AddModelError(string.Empty, hata ?? "Aşı kaydı güncellenemedi.");
@@ -116,7 +121,11 @@ public class AsiKayitlariController : Controller
             return NotFound();
         }
 
-        if (!TumYetki && asi.EvcilHayvan?.SahipId != KullaniciId)
+        var yetkili = IsAdmin
+            || asi.EvcilHayvan?.SahipId == KullaniciId
+            || (IsVeteriner && await _evcilHayvanService.VeterinerinHastasiMiAsync(asi.EvcilHayvanId, KullaniciId));
+
+        if (!yetkili)
         {
             return Forbid();
         }
@@ -128,7 +137,7 @@ public class AsiKayitlariController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var (basarili, hata) = await _asiKaydiService.SilAsync(id, KullaniciId, TumYetki);
+        var (basarili, hata) = await _asiKaydiService.SilAsync(id, KullaniciId, IsAdmin, IsVeteriner);
         if (!basarili)
         {
             TempData["Hata"] = hata;
@@ -141,9 +150,11 @@ public class AsiKayitlariController : Controller
 
     private async Task HayvanlariYukleAsync(int? seciliHayvanId = null)
     {
-        var hayvanlar = TumYetki
+        var hayvanlar = IsAdmin
             ? await _evcilHayvanService.TumHayvanlariGetirAsync()
-            : await _evcilHayvanService.KullanicininHayvanlariniGetirAsync(KullaniciId);
+            : IsVeteriner
+                ? await _evcilHayvanService.VeterinerinHastalariniGetirAsync(KullaniciId)
+                : await _evcilHayvanService.KullanicininHayvanlariniGetirAsync(KullaniciId);
 
         ViewBag.Hayvanlar = new SelectList(hayvanlar, "Id", "Ad", seciliHayvanId);
     }

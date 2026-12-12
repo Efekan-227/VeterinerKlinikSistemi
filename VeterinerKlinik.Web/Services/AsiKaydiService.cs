@@ -13,15 +13,28 @@ public class AsiKaydiService : IAsiKaydiService
         _context = context;
     }
 
-    public async Task<List<AsiKaydi>> KullanicininAsilariniGetirAsync(string kullaniciId, bool tumYetki, int? evcilHayvanId = null)
+    public async Task<List<AsiKaydi>> KullanicininAsilariniGetirAsync(
+        string kullaniciId,
+        bool isAdmin,
+        bool isVeteriner,
+        int? evcilHayvanId = null)
     {
         var query = _context.AsiKayitlari
             .Include(a => a.EvcilHayvan)
             .AsQueryable();
 
-        if (!tumYetki)
+        if (!isAdmin)
         {
-            query = query.Where(a => a.EvcilHayvan != null && a.EvcilHayvan.SahipId == kullaniciId);
+            if (isVeteriner)
+            {
+                query = query.Where(a => a.EvcilHayvan != null &&
+                    a.EvcilHayvan.Randevular.Any(r =>
+                        r.Veteriner != null && r.Veteriner.ApplicationUserId == kullaniciId));
+            }
+            else
+            {
+                query = query.Where(a => a.EvcilHayvan != null && a.EvcilHayvan.SahipId == kullaniciId);
+            }
         }
 
         if (evcilHayvanId.HasValue)
@@ -41,7 +54,11 @@ public class AsiKaydiService : IAsiKaydiService
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
-    public async Task<(bool Basarili, string? Hata)> OlusturAsync(AsiKaydi asiKaydi, string kullaniciId, bool tumYetki)
+    public async Task<(bool Basarili, string? Hata)> OlusturAsync(
+        AsiKaydi asiKaydi,
+        string kullaniciId,
+        bool isAdmin,
+        bool isVeteriner)
     {
         var hayvan = await _context.EvcilHayvanlar.FindAsync(asiKaydi.EvcilHayvanId);
         if (hayvan is null)
@@ -49,7 +66,7 @@ public class AsiKaydiService : IAsiKaydiService
             return (false, "Evcil hayvan bulunamadı.");
         }
 
-        if (!tumYetki && hayvan.SahipId != kullaniciId)
+        if (!await ErisimYetkisiVarMiAsync(hayvan, kullaniciId, isAdmin, isVeteriner))
         {
             return (false, "Bu evcil hayvana aşı kaydı ekleme yetkiniz yok.");
         }
@@ -64,18 +81,22 @@ public class AsiKaydiService : IAsiKaydiService
         return (true, null);
     }
 
-    public async Task<(bool Basarili, string? Hata)> GuncelleAsync(AsiKaydi asiKaydi, string kullaniciId, bool tumYetki)
+    public async Task<(bool Basarili, string? Hata)> GuncelleAsync(
+        AsiKaydi asiKaydi,
+        string kullaniciId,
+        bool isAdmin,
+        bool isVeteriner)
     {
         var mevcut = await _context.AsiKayitlari
             .Include(a => a.EvcilHayvan)
             .FirstOrDefaultAsync(a => a.Id == asiKaydi.Id);
 
-        if (mevcut is null)
+        if (mevcut is null || mevcut.EvcilHayvan is null)
         {
             return (false, "Aşı kaydı bulunamadı.");
         }
 
-        if (!tumYetki && mevcut.EvcilHayvan?.SahipId != kullaniciId)
+        if (!await ErisimYetkisiVarMiAsync(mevcut.EvcilHayvan, kullaniciId, isAdmin, isVeteriner))
         {
             return (false, "Bu aşı kaydını düzenleme yetkiniz yok.");
         }
@@ -94,18 +115,22 @@ public class AsiKaydiService : IAsiKaydiService
         return (true, null);
     }
 
-    public async Task<(bool Basarili, string? Hata)> SilAsync(int id, string kullaniciId, bool tumYetki)
+    public async Task<(bool Basarili, string? Hata)> SilAsync(
+        int id,
+        string kullaniciId,
+        bool isAdmin,
+        bool isVeteriner)
     {
         var mevcut = await _context.AsiKayitlari
             .Include(a => a.EvcilHayvan)
             .FirstOrDefaultAsync(a => a.Id == id);
 
-        if (mevcut is null)
+        if (mevcut is null || mevcut.EvcilHayvan is null)
         {
             return (false, "Aşı kaydı bulunamadı.");
         }
 
-        if (!tumYetki && mevcut.EvcilHayvan?.SahipId != kullaniciId)
+        if (!await ErisimYetkisiVarMiAsync(mevcut.EvcilHayvan, kullaniciId, isAdmin, isVeteriner))
         {
             return (false, "Bu aşı kaydını silme yetkiniz yok.");
         }
@@ -113,5 +138,27 @@ public class AsiKaydiService : IAsiKaydiService
         _context.AsiKayitlari.Remove(mevcut);
         await _context.SaveChangesAsync();
         return (true, null);
+    }
+
+    private async Task<bool> ErisimYetkisiVarMiAsync(
+        EvcilHayvan hayvan,
+        string kullaniciId,
+        bool isAdmin,
+        bool isVeteriner)
+    {
+        if (isAdmin || hayvan.SahipId == kullaniciId)
+        {
+            return true;
+        }
+
+        if (isVeteriner)
+        {
+            return await _context.Randevular.AnyAsync(r =>
+                r.EvcilHayvanId == hayvan.Id &&
+                r.Veteriner != null &&
+                r.Veteriner.ApplicationUserId == kullaniciId);
+        }
+
+        return false;
     }
 }

@@ -90,7 +90,12 @@ public class VeterinerService : IVeterinerService
             ApplicationUserId = userId
         };
 
-        foreach (var hizmetId in model.SeciliHizmetIdleri.Distinct())
+        var gecerliHizmetIdleri = await _context.Hizmetler
+            .Where(h => h.KlinikId == model.KlinikId && model.SeciliHizmetIdleri.Contains(h.Id))
+            .Select(h => h.Id)
+            .ToListAsync();
+
+        foreach (var hizmetId in gecerliHizmetIdleri)
         {
             veteriner.VeterinerHizmetler.Add(new VeterinerHizmet
             {
@@ -120,7 +125,12 @@ public class VeterinerService : IVeterinerService
         mevcut.UzmanlikAlanlari = model.UzmanlikAlanlari;
 
         mevcut.VeterinerHizmetler.Clear();
-        foreach (var hizmetId in model.SeciliHizmetIdleri.Distinct())
+        var gecerliHizmetIdleri = await _context.Hizmetler
+            .Where(h => h.KlinikId == model.KlinikId && model.SeciliHizmetIdleri.Contains(h.Id))
+            .Select(h => h.Id)
+            .ToListAsync();
+
+        foreach (var hizmetId in gecerliHizmetIdleri)
         {
             mevcut.VeterinerHizmetler.Add(new VeterinerHizmet
             {
