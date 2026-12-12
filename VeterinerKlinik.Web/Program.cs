@@ -13,6 +13,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IKlinikService, KlinikService>();
 builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

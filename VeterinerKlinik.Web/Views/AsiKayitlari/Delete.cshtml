@@ -1,0 +1,23 @@
+@model VeterinerKlinik.Web.Models.Entities.AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<h1 class="h3 mb-3 text-danger">Aşı Kaydı Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@(Model.EvcilHayvan?.Ad)</strong> için kayıtlı <strong>@Model.AsiAdi</strong> aşısını silmek istediğinize emin misiniz?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Yapıldığı Tarih</dt>
+    <dd class="col-sm-9">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">Sonraki Doz</dt>
+    <dd class="col-sm-9">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+</form>

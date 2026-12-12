@@ -1,0 +1,65 @@
+@model IEnumerable<VeterinerKlinik.Web.Models.Entities.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Evcil Hayvanlar</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan</a>
+</div>
+
+@if (TempData["Basari"] is string basari)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @basari
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @hata
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı bir evcil hayvanınız bulunmuyor. <a asp-action="Create" class="alert-link">Hemen ekleyin.</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(h.FotografUrl))
+                    {
+                        <img src="@h.FotografUrl" class="card-img-top" alt="@h.Ad" style="height: 200px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title mb-1">@h.Ad</h5>
+                        <p class="text-muted small mb-2">@h.Tur · @h.Irk</p>
+                        <ul class="list-unstyled small mb-3">
+                            <li><strong>Doğum:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</li>
+                            <li><strong>Kilo:</strong> @h.Kilo kg</li>
+                            <li><strong>Aşı Kaydı:</strong> @h.AsiKayitlari.Count adet</li>
+                            @if (h.Sahip is not null)
+                            {
+                                <li><strong>Sahip:</strong> @h.Sahip.AdSoyad</li>
+                            }
+                        </ul>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Detay & Aşılar</a>
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

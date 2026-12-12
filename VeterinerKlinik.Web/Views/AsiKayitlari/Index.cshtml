@@ -1,0 +1,72 @@
+@model IEnumerable<VeterinerKlinik.Web.Models.Entities.AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Aşı Kayıtları</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Aşı Kaydı</a>
+</div>
+
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="evcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tüm Evcil Hayvanlar</option>
+        </select>
+    </div>
+</form>
+
+@if (TempData["Basari"] is string basari)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @basari
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @hata
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Evcil Hayvan</th>
+                <th>Aşı Adı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                <th>Not</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-muted text-center">Henüz aşı kaydı bulunmuyor.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(a.EvcilHayvan?.Ad ?? "-")</td>
+                        <td>@a.AsiAdi</td>
+                        <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        <td>@(string.IsNullOrWhiteSpace(a.Notlar) ? "-" : a.Notlar)</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
