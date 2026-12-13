@@ -358,6 +358,10 @@ namespace VeterinerKlinik.Web.Migrations
                     b.Property<TimeSpan>("KapanisSaati")
                         .HasColumnType("time");
 
+                    b.Property<string>("Sehir")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Telefon")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");

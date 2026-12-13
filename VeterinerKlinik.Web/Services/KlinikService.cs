@@ -46,6 +46,7 @@ public class KlinikService : IKlinikService
         }
 
         mevcut.Ad = klinik.Ad;
+        mevcut.Sehir = klinik.Sehir;
         mevcut.Adres = klinik.Adres;
         mevcut.Telefon = klinik.Telefon;
         mevcut.AcilisSaati = klinik.AcilisSaati;

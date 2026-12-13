@@ -1,0 +1,40 @@
+@model VeterinerKlinik.Web.Models.Entities.Randevu
+@using VeterinerKlinik.Web.Models.Entities
+@{
+    ViewData["Title"] = "Randevu Durumu ve Muayene Notu";
+}
+
+<h1 class="h3 mb-3">Randevu Güncelle & Muayene Notu</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body small">
+                <div><strong>Hasta:</strong> @(Model.EvcilHayvan?.Ad) (@(Model.EvcilHayvan?.Sahip?.AdSoyad))</div>
+                <div><strong>Hizmet:</strong> @(Model.Hizmet?.Ad) · @Model.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label">Durum</label>
+                <select name="durum" class="form-select">
+                    @foreach (RandevuDurumu d in Enum.GetValues(typeof(RandevuDurumu)))
+                    {
+                        <option value="@d" selected="@(Model.Durum == d)">@d</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Muayene Notu</label>
+                <textarea name="muayeneNotu" class="form-control" rows="4" placeholder="Muayene bulguları, uygulanan tedavi ve öneriler...">@Model.MuayeneNotu</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+</div>

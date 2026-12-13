@@ -28,6 +28,7 @@
         <thead class="table-light">
             <tr>
                 <th>Klinik Adı</th>
+                <th>Şehir</th>
                 <th>Adres</th>
                 <th>Telefon</th>
                 <th>Çalışma Saatleri</th>
@@ -40,6 +41,7 @@
             {
                 <tr>
                     <td class="fw-semibold">@k.Ad</td>
+                    <td>@(string.IsNullOrWhiteSpace(k.Sehir) ? "-" : k.Sehir)</td>
                     <td>@(string.IsNullOrWhiteSpace(k.Adres) ? "-" : k.Adres)</td>
                     <td>@(string.IsNullOrWhiteSpace(k.Telefon) ? "-" : k.Telefon)</td>
                     <td>@k.AcilisSaati.ToString(@"hh\:mm") - @k.KapanisSaati.ToString(@"hh\:mm")</td>

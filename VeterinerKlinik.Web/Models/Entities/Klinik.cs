@@ -10,6 +10,10 @@ public class Klinik
     [StringLength(150)]
     public string Ad { get; set; } = string.Empty;
 
+    [StringLength(50)]
+    [Display(Name = "Şehir")]
+    public string? Sehir { get; set; }
+
     [StringLength(300)]
     public string? Adres { get; set; }
 

@@ -1,0 +1,220 @@
+@model VeterinerKlinik.Web.Models.ViewModels.RandevuOlusturViewModel
+@using VeterinerKlinik.Web.Models.Entities
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    var klinikler = ViewBag.Klinikler as List<Klinik> ?? new List<Klinik>();
+    var sehirler = klinikler
+        .Where(k => !string.IsNullOrWhiteSpace(k.Sehir))
+        .Select(k => k.Sehir!.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(s => s)
+        .ToList();
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+    var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new List<Veteriner>();
+}
+
+<h1 class="h3 mb-3">Yeni Randevu Al</h1>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select"></select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+            </div>
+
+            @if (sehirler.Any())
+            {
+                <div class="mb-3">
+                    <label for="SehirSecim" class="form-label">Şehir</label>
+                    <select id="SehirSecim" class="form-select">
+                        <option value="">Tüm Şehirler</option>
+                        @foreach (var s in sehirler)
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label for="KlinikSecim" class="form-label">Klinik</label>
+                <select id="KlinikSecim" class="form-select">
+                    <option value="">-- Klinik Seçiniz --</option>
+                    @foreach (var k in klinikler)
+                    {
+                        <option value="@k.Id" data-sehir="@(k.Sehir?.Trim() ?? "")">
+                            @k.Ad@(string.IsNullOrWhiteSpace(k.Sehir) ? "" : $" ({k.Sehir})")
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" id="HizmetId" class="form-select">
+                    <option value="">-- Önce Klinik Seçiniz --</option>
+                    @foreach (var h in hizmetler)
+                    {
+                        <option value="@h.Id" data-klinik-id="@h.KlinikId">
+                            @h.Ad (@h.SureDakika dk · @h.Ucret.ToString("C2"))
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" id="Tarih" type="date" class="form-control" />
+                <span asp-validation-for="Tarih" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" id="VeterinerId" class="form-select">
+                    <option value="">-- Veteriner Seçiniz --</option>
+                    @foreach (var v in veterinerler)
+                    {
+                        <option value="@v.Id" data-klinik-id="@v.KlinikId">
+                            @v.AdSoyad (@v.UzmanlikAlanlari)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Saat" class="form-label"></label>
+                <input asp-for="Saat" id="Saat" type="time" class="form-control" />
+                <span asp-validation-for="Saat" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title h6 mb-2">Uygun Hekimler ve Boş Saatler</h5>
+                <p class="text-muted small">Klinik, hizmet ve tarih seçtiğinizde müsait olan hekim ve saatler burada listelenir. Bir saate tıklayarak otomatik seçebilirsiniz.</p>
+                <div id="uygunSaatlerAlani" class="small text-muted">
+                    Lütfen klinik, hizmet ve tarih seçiniz.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const sehirSelect = document.getElementById('SehirSecim');
+            const klinikSelect = document.getElementById('KlinikSecim');
+            const hizmetSelect = document.getElementById('HizmetId');
+            const tarihInput = document.getElementById('Tarih');
+            const vetSelect = document.getElementById('VeterinerId');
+            const saatInput = document.getElementById('Saat');
+            const alan = document.getElementById('uygunSaatlerAlani');
+
+            function klinikleriFiltrele() {
+                if (!sehirSelect) return;
+                const seciliSehir = sehirSelect.value.toLowerCase();
+                let mevcutGecerli = false;
+
+                Array.from(klinikSelect.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const eslesiyor = !seciliSehir || (opt.dataset.sehir || '').toLowerCase() === seciliSehir;
+                    opt.hidden = !eslesiyor;
+                    if (eslesiyor && opt.value === klinikSelect.value) mevcutGecerli = true;
+                });
+
+                if (!mevcutGecerli) {
+                    klinikSelect.value = '';
+                }
+                hizmetVeVeterinerFiltrele();
+            }
+
+            function hizmetVeVeterinerFiltrele() {
+                const seciliKlinik = klinikSelect.value;
+
+                let seciliHizmetGecerli = false;
+                Array.from(hizmetSelect.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const eslesiyor = seciliKlinik && opt.dataset.klinikId === seciliKlinik;
+                    opt.hidden = !eslesiyor;
+                    if (eslesiyor && opt.value === hizmetSelect.value) seciliHizmetGecerli = true;
+                });
+                if (!seciliHizmetGecerli) hizmetSelect.value = '';
+
+                let seciliVetGecerli = false;
+                Array.from(vetSelect.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const eslesiyor = !seciliKlinik || opt.dataset.klinikId === seciliKlinik;
+                    opt.hidden = !eslesiyor;
+                    if (eslesiyor && opt.value === vetSelect.value) seciliVetGecerli = true;
+                });
+                if (!seciliVetGecerli) vetSelect.value = '';
+
+                uygunSaatleriYukle();
+            }
+
+            async function uygunSaatleriYukle() {
+                const hizmetId = hizmetSelect.value;
+                const tarih = tarihInput.value;
+                if (!hizmetId || !tarih) {
+                    alan.innerHTML = '<span class="text-muted">Lütfen klinik, hizmet ve tarih seçiniz.</span>';
+                    return;
+                }
+
+                alan.innerHTML = '<span class="text-muted">Uygun saatler kontrol ediliyor...</span>';
+                const res = await fetch(`/Randevular/UygunSaatler?hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`);
+                const data = await res.json();
+
+                if (!data.length) {
+                    alan.innerHTML = '<div class="alert alert-warning mb-0 py-2">Seçilen tarih ve hizmet için uygun hekim/saat bulunamadı.</div>';
+                    return;
+                }
+
+                alan.innerHTML = data.map(v => `
+                    <div class="mb-3 pb-2 border-bottom">
+                        <div class="fw-semibold">${v.veterinerAdSoyad} <span class="text-muted fw-normal">(${v.klinikAdi})</span></div>
+                        <div class="text-muted mb-2">${v.uzmanlikAlanlari}</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            ${v.uygunSaatler.map(s => `
+                                <button type="button" class="btn btn-sm btn-outline-primary slot-btn" data-vet="${v.veterinerId}" data-saat="${s}">${s}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                alan.querySelectorAll('.slot-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        vetSelect.value = btn.dataset.vet;
+                        saatInput.value = btn.dataset.saat;
+                    });
+                });
+            }
+
+            if (sehirSelect) sehirSelect.addEventListener('change', klinikleriFiltrele);
+            klinikSelect.addEventListener('change', hizmetVeVeterinerFiltrele);
+            hizmetSelect.addEventListener('change', uygunSaatleriYukle);
+            tarihInput.addEventListener('change', uygunSaatleriYukle);
+
+            // Eğer form hata sonrası geri döndüyse seçili hizmetin kliniğini otomatik seç
+            if (hizmetSelect.value) {
+                const seciliHizmetOpt = hizmetSelect.options[hizmetSelect.selectedIndex];
+                if (seciliHizmetOpt && seciliHizmetOpt.dataset.klinikId) {
+                    klinikSelect.value = seciliHizmetOpt.dataset.klinikId;
+                }
+            }
+            hizmetVeVeterinerFiltrele();
+        })();
+    </script>
+}
