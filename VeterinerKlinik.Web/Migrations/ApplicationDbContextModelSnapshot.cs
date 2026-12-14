@@ -241,6 +241,9 @@ namespace VeterinerKlinik.Web.Migrations
                     b.Property<int>("EvcilHayvanId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("KlinikId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Notlar")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -254,6 +257,8 @@ namespace VeterinerKlinik.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EvcilHayvanId");
+
+                    b.HasIndex("KlinikId");
 
                     b.ToTable("AsiKayitlari");
                 });
@@ -551,7 +556,13 @@ namespace VeterinerKlinik.Web.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("VeterinerKlinik.Web.Models.Entities.Klinik", "Klinik")
+                        .WithMany()
+                        .HasForeignKey("KlinikId");
+
                     b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Klinik");
                 });
 
             modelBuilder.Entity("VeterinerKlinik.Web.Models.Entities.EvcilHayvan", b =>

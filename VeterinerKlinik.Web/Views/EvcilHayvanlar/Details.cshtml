@@ -45,6 +45,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Aşı Adı</th>
+                        <th>Klinik</th>
                         <th>Yapıldığı Tarih</th>
                         <th>Sonraki Doz</th>
                         <th>Not</th>
@@ -55,7 +56,7 @@
                     @if (!Model.AsiKayitlari.Any())
                     {
                         <tr>
-                            <td colspan="5" class="text-muted text-center">Henüz aşı kaydı eklenmemiş.</td>
+                            <td colspan="6" class="text-muted text-center">Henüz aşı kaydı eklenmemiş.</td>
                         </tr>
                     }
                     else
@@ -64,6 +65,7 @@
                         {
                             <tr>
                                 <td class="fw-semibold">@a.AsiAdi</td>
+                                <td>@(a.Klinik?.Ad ?? "-")</td>
                                 <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
                                 <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                                 <td>@(string.IsNullOrWhiteSpace(a.Notlar) ? "-" : a.Notlar)</td>

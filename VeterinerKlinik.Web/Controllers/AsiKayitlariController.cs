@@ -13,13 +13,19 @@ public class AsiKayitlariController : Controller
 {
     private readonly IAsiKaydiService _asiKaydiService;
     private readonly IEvcilHayvanService _evcilHayvanService;
+    private readonly IKlinikService _klinikService;
+    private readonly IVeterinerService _veterinerService;
 
     public AsiKayitlariController(
         IAsiKaydiService asiKaydiService,
-        IEvcilHayvanService evcilHayvanService)
+        IEvcilHayvanService evcilHayvanService,
+        IKlinikService klinikService,
+        IVeterinerService veterinerService)
     {
         _asiKaydiService = asiKaydiService;
         _evcilHayvanService = evcilHayvanService;
+        _klinikService = klinikService;
+        _veterinerService = veterinerService;
     }
 
     private string KullaniciId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -36,10 +42,18 @@ public class AsiKayitlariController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(int? evcilHayvanId)
     {
-        await HayvanlariYukleAsync(evcilHayvanId);
+        int? varsayilanKlinikId = null;
+        if (IsVeteriner)
+        {
+            var veterinerler = await _veterinerService.TumVeterinerleriGetirAsync();
+            varsayilanKlinikId = veterinerler.FirstOrDefault(v => v.ApplicationUserId == KullaniciId)?.KlinikId;
+        }
+
+        await HayvanlariYukleAsync(evcilHayvanId, varsayilanKlinikId);
         return View(new AsiKaydi
         {
             EvcilHayvanId = evcilHayvanId ?? 0,
+            KlinikId = varsayilanKlinikId,
             YapildigiTarih = DateTime.Today
         });
     }
@@ -50,7 +64,7 @@ public class AsiKayitlariController : Controller
     {
         if (!ModelState.IsValid)
         {
-            await HayvanlariYukleAsync(model.EvcilHayvanId);
+            await HayvanlariYukleAsync(model.EvcilHayvanId, model.KlinikId);
             return View(model);
         }
 
@@ -58,7 +72,7 @@ public class AsiKayitlariController : Controller
         if (!basarili)
         {
             ModelState.AddModelError(string.Empty, hata ?? "Aşı kaydı eklenemedi.");
-            await HayvanlariYukleAsync(model.EvcilHayvanId);
+            await HayvanlariYukleAsync(model.EvcilHayvanId, model.KlinikId);
             return View(model);
         }
 
@@ -84,6 +98,7 @@ public class AsiKayitlariController : Controller
             return Forbid();
         }
 
+        await HayvanlariYukleAsync(asi.EvcilHayvanId, asi.KlinikId);
         return View(asi);
     }
 
@@ -98,6 +113,7 @@ public class AsiKayitlariController : Controller
 
         if (!ModelState.IsValid)
         {
+            await HayvanlariYukleAsync(model.EvcilHayvanId, model.KlinikId);
             return View(model);
         }
 
@@ -105,6 +121,7 @@ public class AsiKayitlariController : Controller
         if (!basarili)
         {
             ModelState.AddModelError(string.Empty, hata ?? "Aşı kaydı güncellenemedi.");
+            await HayvanlariYukleAsync(model.EvcilHayvanId, model.KlinikId);
             return View(model);
         }
 
@@ -148,7 +165,7 @@ public class AsiKayitlariController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task HayvanlariYukleAsync(int? seciliHayvanId = null)
+    private async Task HayvanlariYukleAsync(int? seciliHayvanId = null, int? seciliKlinikId = null)
     {
         var hayvanlar = IsAdmin
             ? await _evcilHayvanService.TumHayvanlariGetirAsync()
@@ -156,6 +173,9 @@ public class AsiKayitlariController : Controller
                 ? await _evcilHayvanService.VeterinerinHastalariniGetirAsync(KullaniciId)
                 : await _evcilHayvanService.KullanicininHayvanlariniGetirAsync(KullaniciId);
 
+        var klinikler = await _klinikService.TumKlinikleriGetirAsync();
+
         ViewBag.Hayvanlar = new SelectList(hayvanlar, "Id", "Ad", seciliHayvanId);
+        ViewBag.Klinikler = new SelectList(klinikler, "Id", "Ad", seciliKlinikId);
     }
 }

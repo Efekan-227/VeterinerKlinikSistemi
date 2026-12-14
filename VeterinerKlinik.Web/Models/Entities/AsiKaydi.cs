@@ -9,6 +9,10 @@ public class AsiKaydi
     public int EvcilHayvanId { get; set; }
     public EvcilHayvan? EvcilHayvan { get; set; }
 
+    [Display(Name = "Klinik (Opsiyonel)")]
+    public int? KlinikId { get; set; }
+    public Klinik? Klinik { get; set; }
+
     [Required(ErrorMessage = "Aşı adı zorunludur.")]
     [StringLength(120)]
     public string AsiAdi { get; set; } = string.Empty;

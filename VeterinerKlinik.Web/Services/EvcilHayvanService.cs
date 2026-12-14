@@ -74,6 +74,7 @@ public class EvcilHayvanService : IEvcilHayvanService
         return await _context.EvcilHayvanlar
             .Include(h => h.Sahip)
             .Include(h => h.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                .ThenInclude(a => a.Klinik)
             .Include(h => h.Randevular.OrderByDescending(r => r.BaslangicTarihi))
                 .ThenInclude(r => r.Hizmet)
                     .ThenInclude(hz => hz!.Klinik)

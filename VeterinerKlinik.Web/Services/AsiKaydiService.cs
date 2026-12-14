@@ -21,6 +21,7 @@ public class AsiKaydiService : IAsiKaydiService
     {
         var query = _context.AsiKayitlari
             .Include(a => a.EvcilHayvan)
+            .Include(a => a.Klinik)
             .AsQueryable();
 
         if (!isAdmin)
@@ -51,6 +52,7 @@ public class AsiKaydiService : IAsiKaydiService
     {
         return await _context.AsiKayitlari
             .Include(a => a.EvcilHayvan)
+            .Include(a => a.Klinik)
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
@@ -106,6 +108,7 @@ public class AsiKaydiService : IAsiKaydiService
             return (false, "Sonraki doz tarihi yapıldığı tarihten önce olamaz.");
         }
 
+        mevcut.KlinikId = asiKaydi.KlinikId;
         mevcut.AsiAdi = asiKaydi.AsiAdi.Trim();
         mevcut.YapildigiTarih = asiKaydi.YapildigiTarih;
         mevcut.SonrakiDozTarihi = asiKaydi.SonrakiDozTarihi;
