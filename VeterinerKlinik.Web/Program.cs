@@ -16,6 +16,7 @@ builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

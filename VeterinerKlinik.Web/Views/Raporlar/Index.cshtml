@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Raporlar (REST API)";
+    var vetKlinikAdi = ViewBag.VeterinerKlinikAdi as string;
+    var vetKlinikId = ViewBag.VeterinerKlinikId as int?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 mb-1">Raporlar ve API Sorguları</h1>
+        <p class="text-muted small mb-0">
+            Bu sayfa verileri doğrudan <code>/api/*</code> REST API uçlarından LINQ filtrelemeleriyle çekmektedir.
+            @if (!string.IsNullOrEmpty(vetKlinikAdi))
+            {
+                <span class="badge bg-info text-dark ms-1">Klinik: @vetKlinikAdi</span>
+            }
+        </p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="card-title h6 mb-0">Hizmet Türüne Göre Randevu Sayısı ve Ciro Raporu (<code>GET /api/raporlar/hizmet-ciro</code>)</h5>
+                    <select id="ciroKlinikSelect" asp-items="ViewBag.Klinikler" class="form-select form-select-sm w-auto">
+                        @if (!vetKlinikId.HasValue)
+                        {
+                            <option value="">Tüm Klinikler</option>
+                        }
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th>Klinik</th>
+                                <th>Aktif Randevu</th>
+                                <th>Tamamlanan</th>
+                                <th class="text-end">Toplam Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ciroTabloBody">
+                            <tr><td colspan="5" class="text-muted text-center">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title h6 mb-3">Veteriner Hekim Filtreleme (<code>GET /api/veterinerler</code>)</h5>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <select id="vetKlinikSelect" asp-items="ViewBag.Klinikler" class="form-select form-select-sm">
+                            @if (!vetKlinikId.HasValue)
+                            {
+                                <option value="">Tüm Klinikler</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <input id="vetUzmanlikInput" type="text" class="form-control form-control-sm" placeholder="Uzmanlık ara (ör. Cerrahi)" />
+                    </div>
+                </div>
+                <div id="vetListeAlani" class="small">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title h6 mb-3">Tarih & Hizmete Göre Uygun Hekimler (<code>GET /api/uygun-hekimler</code>)</h5>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <select id="uygunHizmetSelect" asp-items="ViewBag.Hizmetler" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-6">
+                        <input id="uygunTarihInput" type="date" class="form-control form-control-sm" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+                <div id="uygunHekimAlani" class="small">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const ciroKlinik = document.getElementById('ciroKlinikSelect');
+            const ciroBody = document.getElementById('ciroTabloBody');
+            const vetKlinik = document.getElementById('vetKlinikSelect');
+            const vetUzmanlik = document.getElementById('vetUzmanlikInput');
+            const vetListe = document.getElementById('vetListeAlani');
+            const uygunHizmet = document.getElementById('uygunHizmetSelect');
+            const uygunTarih = document.getElementById('uygunTarihInput');
+            const uygunAlani = document.getElementById('uygunHekimAlani');
+
+            async function ciroYukle() {
+                const q = ciroKlinik.value ? `?klinikId=${encodeURIComponent(ciroKlinik.value)}` : '';
+                const res = await fetch(`/api/raporlar/hizmet-ciro${q}`);
+                const data = await res.json();
+                if (!data.length) {
+                    ciroBody.innerHTML = '<tr><td colspan="5" class="text-muted text-center">Kayıt bulunamadı.</td></tr>';
+                    return;
+                }
+                ciroBody.innerHTML = data.map(x => `
+                    <tr>
+                        <td class="fw-semibold">${x.hizmetAdi}</td>
+                        <td>${x.klinikAdi}</td>
+                        <td>${x.randevuSayisi}</td>
+                        <td>${x.tamamlananSayisi}</td>
+                        <td class="text-end fw-semibold">${Number(x.toplamCiro).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })}</td>
+                    </tr>
+                `).join('');
+            }
+
+            async function vetYukle() {
+                const params = new URLSearchParams();
+                if (vetKlinik.value) params.set('klinikId', vetKlinik.value);
+                if (vetUzmanlik.value.trim()) params.set('uzmanlik', vetUzmanlik.value.trim());
+                const res = await fetch(`/api/veterinerler?${params.toString()}`);
+                const data = await res.json();
+                if (!data.length) {
+                    vetListe.innerHTML = '<div class="text-muted">Eşleşen veteriner bulunamadı.</div>';
+                    return;
+                }
+                vetListe.innerHTML = data.map(v => `
+                    <div class="border-bottom py-2">
+                        <div class="fw-semibold">${v.adSoyad} <span class="text-muted fw-normal">(${v.klinikAdi})</span></div>
+                        <div class="text-muted">Uzmanlık: ${v.uzmanlikAlanlari}</div>
+                        <div class="text-muted">Hizmetler: ${v.hizmetler.length ? v.hizmetler.join(', ') : '-'}</div>
+                    </div>
+                `).join('');
+            }
+
+            async function uygunYukle() {
+                if (!uygunHizmet.value || !uygunTarih.value) {
+                    uygunAlani.innerHTML = '<div class="text-muted">Hizmet ve tarih seçiniz.</div>';
+                    return;
+                }
+                const res = await fetch(`/api/uygun-hekimler?hizmetId=${encodeURIComponent(uygunHizmet.value)}&tarih=${encodeURIComponent(uygunTarih.value)}`);
+                const data = await res.json();
+                if (!data.length) {
+                    uygunAlani.innerHTML = '<div class="text-muted">Bu tarih için uygun hekim bulunamadı.</div>';
+                    return;
+                }
+                uygunAlani.innerHTML = data.map(v => `
+                    <div class="border-bottom py-2">
+                        <div class="fw-semibold">${v.veterinerAdSoyad} <span class="text-muted fw-normal">(${v.klinikAdi})</span></div>
+                        <div class="mt-1 d-flex flex-wrap gap-1">
+                            ${v.uygunSaatler.map(s => `<span class="badge bg-light text-dark border">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            ciroKlinik.addEventListener('change', ciroYukle);
+            vetKlinik.addEventListener('change', vetYukle);
+            vetUzmanlik.addEventListener('input', vetYukle);
+            uygunHizmet.addEventListener('change', uygunYukle);
+            uygunTarih.addEventListener('change', uygunYukle);
+
+            ciroYukle();
+            vetYukle();
+            uygunYukle();
+        })();
+    </script>
+}
