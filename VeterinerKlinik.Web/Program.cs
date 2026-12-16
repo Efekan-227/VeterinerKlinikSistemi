@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Web.Data;
+using VeterinerKlinik.Web.Mcp;
 using VeterinerKlinik.Web.Models.Entities;
+using VeterinerKlinik.Web.Security;
 using VeterinerKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +40,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(
+        McpTokenAuthenticationHandler.SchemeName, _ => { });
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<VeterinerKlinikMcpTools>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -62,5 +75,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization(policy =>
+    policy.AddAuthenticationSchemes(
+            IdentityConstants.ApplicationScheme,
+            McpTokenAuthenticationHandler.SchemeName)
+        .RequireAuthenticatedUser());
 
 app.Run();

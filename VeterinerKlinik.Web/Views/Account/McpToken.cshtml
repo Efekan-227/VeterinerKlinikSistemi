@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "MCP Bağlantı Bilgileri";
+    var token = ViewBag.McpToken as string ?? string.Empty;
+    var mcpUrl = ViewBag.McpUrl as string ?? string.Empty;
+}
+
+<h1 class="h3 mb-3">Yapay Zekâ Asistanı (MCP) Bağlantısı</h1>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <p class="text-muted small">
+            MCP Inspector, VS Code veya Claude Desktop üzerinden <code>/mcp</code> ucuna bağlanmak için aşağıdaki adres ve kişisel Bearer Token bilgisini kullanabilirsiniz.
+            Bu token yalnızca sizin kullanıcı hesabınızın verilerine erişir.
+        </p>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+            <input type="text" class="form-control" value="@mcpUrl" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Authorization Header (Bearer Token)</label>
+            <textarea id="mcpTokenBox" class="form-control font-monospace small" rows="3" readonly>@token</textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('mcpTokenBox').value)">
+            Token'ı Kopyala
+        </button>
+
+        <hr class="my-4" />
+        <h6 class="fw-semibold">MCP Inspector ile Test Etme</h6>
+        <pre class="bg-light p-3 rounded small mb-0">npx @@modelcontextprotocol/inspector</pre>
+        <p class="text-muted small mt-2 mb-0">
+            Açılan arayüzde Transport Type olarak <strong>Streamable HTTP</strong>, URL olarak <code>@mcpUrl</code> seçip,
+            Authentication / Header kısmına <code>Authorization: Bearer &lt;token&gt;</code> ekleyerek bağlanabilirsiniz.
+        </p>
+    </div>
+</div>

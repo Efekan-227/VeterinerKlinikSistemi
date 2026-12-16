@@ -1,9 +1,12 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Web.Data;
 using VeterinerKlinik.Web.Models.Entities;
 using VeterinerKlinik.Web.Models.ViewModels;
+using VeterinerKlinik.Web.Security;
 
 namespace VeterinerKlinik.Web.Controllers;
 
@@ -11,13 +14,16 @@ public class AccountController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IDataProtector _mcpProtector;
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        IDataProtectionProvider dataProtectionProvider)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _mcpProtector = dataProtectionProvider.CreateProtector(McpTokenAuthenticationHandler.ProtectorPurpose);
     }
 
     [HttpGet]
@@ -119,6 +125,18 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult AccessDenied()
     {
+        return View();
+    }
+
+    [HttpGet]
+    [Authorize]
+    public IActionResult McpToken()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        var email = User.Identity?.Name ?? string.Empty;
+        var token = _mcpProtector.Protect($"{userId}|{email}");
+        ViewBag.McpToken = token;
+        ViewBag.McpUrl = $"{Request.Scheme}://{Request.Host}/mcp";
         return View();
     }
 }
