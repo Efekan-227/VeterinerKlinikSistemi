@@ -10,32 +10,26 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="row g-4 mb-4 tabular-nums">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="text-muted small">Toplam Klinik</div>
-                <div class="fs-2 fw-bold">@Model.KlinikSayisi</div>
-                <a asp-controller="Klinikler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Klinikleri Yönet</a>
-            </div>
+        <div class="card h-100 p-4">
+            <div class="text-muted small">Toplam Klinik</div>
+            <div class="fs-2 fw-bold font-display my-1">@Model.KlinikSayisi</div>
+            <a asp-controller="Klinikler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2 align-self-start">Klinikleri Yönet</a>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="text-muted small">Toplam Hizmet</div>
-                <div class="fs-2 fw-bold">@Model.HizmetSayisi</div>
-                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Hizmetleri Yönet</a>
-            </div>
+        <div class="card h-100 p-4">
+            <div class="text-muted small">Toplam Hizmet</div>
+            <div class="fs-2 fw-bold font-display my-1">@Model.HizmetSayisi</div>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2 align-self-start">Hizmetleri Yönet</a>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="text-muted small">Veteriner / Randevu</div>
-                <div class="fs-2 fw-bold">@Model.VeterinerSayisi / @Model.ToplamRandevuSayisi</div>
-                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2">Veterinerleri Yönet</a>
-            </div>
+        <div class="card h-100 p-4">
+            <div class="text-muted small">Veteriner / Randevu</div>
+            <div class="fs-2 fw-bold font-display my-1">@Model.VeterinerSayisi / @Model.ToplamRandevuSayisi</div>
+            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-sm btn-outline-primary mt-2 align-self-start">Veterinerleri Yönet</a>
         </div>
     </div>
 </div>

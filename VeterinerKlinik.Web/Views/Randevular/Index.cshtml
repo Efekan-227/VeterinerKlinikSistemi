@@ -5,14 +5,14 @@
     var isVeteriner = User.IsInRole("Veteriner");
     ViewData["Title"] = (isAdmin || isVeteriner) ? "Randevular" : "Randevularım";
 
-    string DurumBadge(RandevuDurumu durum) => durum switch
+    string DurumClass(RandevuDurumu durum) => durum switch
     {
-        RandevuDurumu.Bekliyor => "bg-warning text-dark",
-        RandevuDurumu.Onaylandi => "bg-success",
-        RandevuDurumu.Reddedildi => "bg-danger",
-        RandevuDurumu.Tamamlandi => "bg-primary",
-        RandevuDurumu.IptalEdildi => "bg-secondary",
-        _ => "bg-secondary"
+        RandevuDurumu.Bekliyor => "status-bekliyor",
+        RandevuDurumu.Onaylandi => "status-onaylandi",
+        RandevuDurumu.Reddedildi => "status-reddedildi",
+        RandevuDurumu.Tamamlandi => "status-tamamlandi",
+        RandevuDurumu.IptalEdildi => "status-iptaledildi",
+        _ => "status-iptaledildi"
     };
 }
 
@@ -69,7 +69,7 @@ else
                 @foreach (var r in Model)
                 {
                     <tr>
-                        <td class="fw-semibold">@r.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="fw-semibold tabular-nums">@r.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                         <td>@(r.EvcilHayvan?.Ad ?? "-")</td>
                         <td>@(r.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</td>
                         <td>
@@ -77,8 +77,8 @@ else
                             <small class="text-muted">@(r.Hizmet?.Klinik?.Ad ?? "-")</small>
                         </td>
                         <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
-                        <td>@r.SureDakika dk · @r.Ucret.ToString("C2")</td>
-                        <td><span class="badge @DurumBadge(r.Durum)">@r.Durum</span></td>
+                        <td class="tabular-nums">@r.SureDakika dk · @r.Ucret.ToString("C2")</td>
+                        <td><span class="vet-pill @DurumClass(r.Durum)">@r.Durum</span></td>
                         <td class="text-end">
                             <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
                                 <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>

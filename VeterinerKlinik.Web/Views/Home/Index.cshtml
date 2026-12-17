@@ -1,8 +1,183 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model VeterinerKlinik.Web.Models.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- Small Door Referanslı: Yumuşak Şeftali (#F4E4D8) 50/50 Split Hero -->
+<section class="smalldoor-hero">
+    <div class="row g-0 align-items-stretch">
+        <div class="col-lg-6 d-flex flex-column justify-content-center smalldoor-hero-copy">
+            <span class="small fw-bold text-uppercase mb-2" style="color: var(--vet-accent); letter-spacing: 0.08em;">
+                PatiKlinik · Veteriner Bakımı
+            </span>
+            <h1 class="mb-3" style="color: #1F2A26;">
+                Dostlarınız için sakin, şeffaf ve modern veteriner deneyimi.
+            </h1>
+            <p class="mb-4" style="color: #414B47; font-size: 1.05rem; max-width: 46ch;">
+                Şehrinize göre klinik seçin, hekimin gerçek müsaitliğine göre çakışmasız randevu alın ve tüm aşı geçmişini tek yerde saklayın.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Veteriner"))
+                    {
+                        <a asp-controller="Randevular" asp-action="Index" class="btn btn-accent">Randevuları Yönet</a>
+                        <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary">Hastalarım</a>
+                    }
+                    else if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-accent">Admin Paneli</a>
+                        <a asp-controller="Raporlar" asp-action="Index" class="btn btn-outline-primary">Raporlar</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Randevular" asp-action="Create" class="btn btn-accent">Hemen Randevu Al</a>
+                        <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlarım</a>
+                    }
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-accent">Üye Ol ve Randevu Al</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Giriş Yap</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=80"
+                 alt="Mutlu evcil hayvanlar"
+                 class="smalldoor-hero-photo" />
+        </div>
+    </div>
+</section>
+
+<!-- Klinik Ağ Özeti (Gerçek Veritabanı Sayıları) -->
+<section class="trust-strip">
+    <div class="row text-center text-md-start align-items-center g-3 tabular-nums">
+        <div class="col-md-3">
+            <div class="small text-uppercase fw-semibold" style="color: var(--vet-muted); letter-spacing: 0.05em;">Aktif Sistem Ağı</div>
+            <div class="fw-semibold" style="color: var(--vet-primary);">Canlı Klinik Verileri</div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="fs-3 fw-bold font-display">@Model.KlinikSayisi</div>
+            <div class="small" style="color: var(--vet-muted);">Anlaşmalı Klinik</div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="fs-3 fw-bold font-display">@Model.VeterinerSayisi</div>
+            <div class="small" style="color: var(--vet-muted);">Uzman Hekim</div>
+        </div>
+        <div class="col-4 col-md-3">
+            <div class="fs-3 fw-bold font-display">@Model.HizmetSayisi</div>
+            <div class="small" style="color: var(--vet-muted);">Tanımlı Hizmet</div>
+        </div>
+    </div>
+</section>
+
+<!-- Sploot Referanslı: Hizmetler Vitrini ("Bugün Hangi Hizmeti Alabilirsiniz?") -->
+@if (Model.Hizmetler.Any())
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+            <div>
+                <h2 class="h3 mb-1">Sunduğumuz Hizmetler</h2>
+                <p class="small mb-0" style="color: var(--vet-muted);">Süre ve ücretleri şeffaf şekilde tanımlanmış klinik bakımları</p>
+            </div>
+            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Veteriner"))
+            {
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-outline-primary btn-sm">Randevu Takvimine Git</a>
+            }
+        </div>
+        <div class="row g-4">
+            @foreach (var h in Model.Hizmetler)
+            {
+                <div class="col-md-4">
+                    <div class="sploot-service-card d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h3 class="h5 mb-0">@h.Ad</h3>
+                            <span class="vet-pill species-pill tabular-nums">@h.SureDakika dk</span>
+                        </div>
+                        <div class="small mb-2" style="color: var(--vet-muted);">
+                            @(h.Klinik?.Ad ?? "-")
+                        </div>
+                        <p class="small mb-3" style="color: var(--vet-muted);">
+                            @(string.IsNullOrWhiteSpace(h.Aciklama) ? "Uzman veteriner hekim eşliğinde kapsamlı klinik hizmeti." : h.Aciklama)
+                        </p>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center" style="border-color: var(--vet-border) !important;">
+                            <span class="fw-bold tabular-nums" style="color: var(--vet-primary);">@h.Ucret.ToString("C2")</span>
+                            <a asp-controller="Randevular" asp-action="Create" class="small fw-semibold text-decoration-none" style="color: var(--vet-accent);">
+                                Randevu Al &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Sploot Referanslı: Pet Parent Guide & MCP Kartları -->
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <span class="vet-pill status-onaylandi align-self-start mb-3">Aşı Rehberi</span>
+                <h3 class="h5 mb-2">Geçmiş ve Yaklaşan Dozlar</h3>
+                <p class="small mb-0" style="color: var(--vet-muted);">
+                    Her evcil hayvanın aşıları, yapıldığı klinik ve sonraki doz tarihi sade bir zaman çizelgesinde saklanır.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <span class="vet-pill status-bekliyor align-self-start mb-3">Çakışmasız Takvim</span>
+                <h3 class="h5 mb-2">Süre Duyarlı Randevu</h3>
+                <p class="small mb-0" style="color: var(--vet-muted);">
+                    Hizmet süresi ve hekim müsaitliği hesaplanarak yalnızca gerçekten boş olan saatler listelenir.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <span class="vet-pill status-tamamlandi align-self-start mb-3">Yapay Zekâ · MCP</span>
+                <h3 class="h5 mb-2">Asistan Entegrasyonu</h3>
+                <p class="small mb-0" style="color: var(--vet-muted);">
+                    Yetkili <code>/mcp</code> sunucusu ile aşı takvimini sorgulayın veya asistan üzerinden randevu oluşturun.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Anlaşmalı Klinikler -->
+@if (Model.Klinikler.Any())
+{
+    <section class="py-4 border-top" style="border-color: var(--vet-border) !important;">
+        <div class="mb-4">
+            <h2 class="h3 mb-1">Anlaşmalı Klinikler</h2>
+            <p class="small mb-0" style="color: var(--vet-muted);">Şehrinizdeki aktif veteriner klinikleri ve çalışma saatleri</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var k in Model.Klinikler)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h3 class="h5 mb-0">@k.Ad</h3>
+                            @if (!string.IsNullOrWhiteSpace(k.Sehir))
+                            {
+                                <span class="vet-pill species-pill">@k.Sehir</span>
+                            }
+                        </div>
+                        <p class="small mb-3" style="color: var(--vet-muted);">
+                            @(string.IsNullOrWhiteSpace(k.Adres) ? "Adres bilgisi belirtilmemiş." : k.Adres)
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 small tabular-nums" style="color: var(--vet-muted);">
+                            <span>@k.AcilisSaati.ToString(@"hh\:mm") – @k.KapanisSaati.ToString(@"hh\:mm")</span>
+                            <span>· @k.Hizmetler.Count hizmet</span>
+                            <span>· @k.Veterinerler.Count hekim</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

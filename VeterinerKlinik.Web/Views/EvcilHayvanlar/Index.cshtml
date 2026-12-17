@@ -49,12 +49,15 @@ else
                 <div class="card h-100 shadow-sm">
                     @if (!string.IsNullOrEmpty(h.FotografUrl))
                     {
-                        <img src="@h.FotografUrl" class="card-img-top" alt="@h.Ad" style="height: 200px; object-fit: cover;" />
+                        <img src="@h.FotografUrl" class="card-img-top" alt="@h.Ad" style="height: 210px; object-fit: cover; border-top-left-radius: 13px; border-top-right-radius: 13px;" />
                     }
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title mb-1">@h.Ad</h5>
-                        <p class="text-muted small mb-2">@h.Tur · @h.Irk</p>
-                        <ul class="list-unstyled small mb-3">
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">@h.Ad</h5>
+                            <span class="vet-pill species-pill">@h.Tur</span>
+                        </div>
+                        <p class="text-muted small mb-3">@h.Irk</p>
+                        <ul class="list-unstyled small mb-3 tabular-nums">
                             <li><strong>Doğum:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</li>
                             <li><strong>Kilo:</strong> @h.Kilo kg</li>
                             <li><strong>Aşı Kaydı:</strong> @h.AsiKayitlari.Count adet</li>
