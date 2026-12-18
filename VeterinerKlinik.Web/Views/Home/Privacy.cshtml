@@ -1,6 +1,32 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Gizlilik Politikası";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center py-3">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <span class="small fw-bold text-uppercase mb-2" style="color: var(--vet-accent); letter-spacing: 0.08em;">
+                PatiKlinik · Veri Güvenliği
+            </span>
+            <h1 class="h2 mb-3">Gizlilik ve Kişisel Verilerin Korunması</h1>
+            <p class="mb-4" style="color: var(--vet-muted);">
+                PatiKlinik Veteriner Kliniği Randevu ve Hasta Takip Sistemi olarak kullanıcılarımızın ve evcil dostlarının bilgilerini gizlilik ve rol bazlı yetkilendirme ilkeleriyle koruyoruz.
+            </p>
+
+            <h2 class="h5 mb-2">1. Toplanan Veriler</h2>
+            <p class="small mb-3" style="color: var(--vet-muted);">
+                Sistemde yalnızca randevu ve sağlık takibi için gerekli olan ad soyad, e-posta, telefon numarası, evcil hayvan bilgileri (tür, ırk, doğum tarihi, kilo, isteğe bağlı fotoğraf), aşı kayıtları ve randevu/muayene notları saklanır.
+            </p>
+
+            <h2 class="h5 mb-2">2. Rol Bazlı Erişim ve Yetkilendirme</h2>
+            <p class="small mb-3" style="color: var(--vet-muted);">
+                Her üye yalnızca kendi evcil hayvanlarını, aşı kayıtlarını ve randevularını görüntüleyebilir. Veteriner hekimler yalnızca kendilerinden randevu almış hastaların kayıtlarına ve kendi kliniklerinin raporlarına erişebilir.
+            </p>
+
+            <h2 class="h5 mb-2">3. Yapay Zekâ (MCP) Güvenliği</h2>
+            <p class="small mb-0" style="color: var(--vet-muted);">
+                <code>/mcp</code> ucu kimlik doğrulaması ile korunur; kişisel Bearer Token yalnızca ilgili kullanıcının kendi verilerine erişim sağlar.
+            </p>
+        </div>
+    </div>
+</div>
